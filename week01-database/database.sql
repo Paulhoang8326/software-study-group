@@ -70,7 +70,7 @@ ALTER TABLE Courses
 ADD CONSTRAINT Fk_Courses_Instructors FOREIGN KEY (InstrID) REFERENCES Instructors(InstrID);
 
 ALTER TABLE Enrollments
-ADD CONSTRAINT PK_Enrollments PRIMARY KEY (StudentID, CourseID, Semester);
+ADD CONSTRAINT PK_Enrollments PRIMARY KEY (StudentID, CourseID);
 
 ALTER TABLE Enrollments
 ADD CONSTRAINT Fk_Enrollments_Students FOREIGN KEY (StudentID)
