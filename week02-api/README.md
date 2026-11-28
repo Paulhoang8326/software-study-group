@@ -1,98 +1,45 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Week 02 — Student Course Management API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+## Thông tin người nộp
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+- **Họ và tên:** Lê Phạm Tuấn Anh
+- **GitHub:** `kan-ckm`
+- **Email:** `at2356116@gmail.com`
+- **Branch:** `le-pham-tuan-anh-week02`
+- **Stack:** NestJS, TypeScript, Prisma, MySQL 8.4 (Docker)
 
-## Description
+## API Contract
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- **Format:** JSON `camelCase` (`studentId`, `studentCode`, `fullName`, `enrollmentYear`, `courseId`, `courseCode`, `courseName`, `enrolledCount`, `enrolledAt`).
+- **Error format:** `{ "error": "..." }`
+- **`DELETE /students/{id}`:** Khóa ngoại `Enrollments.student_id` dùng `ON DELETE CASCADE` (`database.sql`), nên xóa sinh viên sẽ xóa luôn các lượt đăng ký liên quan (`204`).
 
-## Project setup
+| # | Method | Path | Mô tả | Status code |
+| --- | --- | --- | --- | --- |
+| 0 | `GET` | `/health` | Kiểm tra API và kết nối MySQL | `200`, `500` |
+| 1 | `POST` | `/students` | Tạo sinh viên (`studentCode`, `fullName`, `email`, `major`, `enrollmentYear`) | `201`, `400`, `409` |
+| 2 | `GET` | `/students` | Danh sách sinh viên | `200` |
+| 3 | `GET` | `/students/{id}` | Chi tiết một sinh viên | `200`, `400`, `404` |
+| 4 | `PUT` | `/students/{id}` | Cập nhật thông tin sinh viên | `200`, `400`, `404`, `409` |
+| 5 | `DELETE` | `/students/{id}` | Xóa sinh viên | `204`, `400`, `404` |
+| 6 | `GET` | `/courses` | Danh sách môn học kèm `enrolledCount` (gồm cả môn 0 SV) | `200` |
+| 7 | `POST` | `/enrollments` | Đăng ký môn (`studentId`, `courseId`), chặn trùng | `201`, `400`, `404`, `409` |
+| 8 | `GET` | `/students/{id}/courses` | Các môn sinh viên đã đăng ký (`404` nếu SV không tồn tại) | `200`, `400`, `404` |
 
-```bash
-$ npm install
-```
-
-## Compile and run the project
+## Cách chạy
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+cd week02-api
+cp .env.example .env
+docker compose up -d
+pnpm install
+pnpm prisma:generate
+pnpm start:dev
 ```
 
-## Run tests
+- Server chạy tại `http://localhost:3000`.
+- MySQL tự khởi tạo bảng và dữ liệu mẫu từ `database.sql` khi `docker compose up -d` lần đầu.
 
-```bash
-# unit tests
-$ npm run test
+## API Test Results
 
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+> Sẽ cập nhật 4 ảnh chụp Postman (`screenshots/01-create-student.png` → `04-student-courses.png`) sau khi hoàn tất implement và test API.
