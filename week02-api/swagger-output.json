@@ -1,0 +1,298 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "REST API Documentation",
+    "description": "Tài liệu API được sinh tự động",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "description": "Kiểm tra server đang hoạt động",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/health/": {
+      "get": {
+        "description": "Kiểm tra kết nối API & SQL Server (SELECT 1)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/api/students/": {
+      "get": {
+        "description": "Lấy danh sách toàn bộ sinh viên",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "description": "Tạo sinh viên mới (tự sinh StudentID dạng SVxx)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "StudentName",
+                  "Birthday",
+                  "Class",
+                  "Gender"
+                ],
+                "properties": {
+                  "StudentName": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "Nguyễn Văn Bình"
+                  },
+                  "Birthday": {
+                    "type": "string",
+                    "format": "date",
+                    "example": "2005-05-15"
+                  },
+                  "Class": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "example": "CNTT01"
+                  },
+                  "Gender": {
+                    "type": "string",
+                    "maxLength": 5,
+                    "example": "Nam"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/students/{id}": {
+      "get": {
+        "description": "Lấy chi tiết 1 sinh viên theo StudentID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Mã sinh viên (StudentID)",
+            "schema": {
+              "type": "string",
+              "example": "SV01"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "put": {
+        "description": "Cập nhật thông tin sinh viên theo StudentID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Mã sinh viên (StudentID)",
+            "schema": {
+              "type": "string",
+              "example": "SV01"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "StudentName",
+                  "Birthday",
+                  "Class",
+                  "Gender"
+                ],
+                "properties": {
+                  "StudentName": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "Nguyễn Văn An"
+                  },
+                  "Birthday": {
+                    "type": "string",
+                    "format": "date",
+                    "example": "2005-03-12"
+                  },
+                  "Class": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "example": "CNTT01"
+                  },
+                  "Gender": {
+                    "type": "string",
+                    "maxLength": 5,
+                    "example": "Nam"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "description": "Xóa sinh viên theo StudentID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Mã sinh viên (StudentID)",
+            "schema": {
+              "type": "string",
+              "example": "SV06"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/students/{id}/courses": {
+      "get": {
+        "description": "Lấy danh sách môn học sinh viên đã đăng ký",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Mã sinh viên (StudentID)",
+            "schema": {
+              "type": "string",
+              "example": "SV01"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/courses/": {
+      "get": {
+        "description": "Thống kê danh sách môn học kèm số lượng sinh viên đăng ký",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/enrollments/": {
+      "post": {
+        "description": "Đăng ký môn học cho sinh viên",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "StudentID",
+                  "CourseID"
+                ],
+                "properties": {
+                  "StudentID": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "example": "SV01"
+                  },
+                  "CourseID": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "example": "MH01"
+                  },
+                  "Semester": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "nullable": true,
+                    "example": "HK1-2026"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    }
+  }
+}
