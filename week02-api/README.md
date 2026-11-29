@@ -1,0 +1,125 @@
+## 1. Thông tin người nộp
+
+* **Họ và tên:** Trần Bảo Đăng
+* **MSSV:** 25520244
+
+---
+
+## 2. Tech Stack
+
+* **Ngôn ngữ:** Python 3.10+
+* **Web Framework:** [FastAPI](https://fastapi.tiangolo.com/)
+* **ASGI Server:** [Uvicorn](https://uvicorn.dev/)
+* **ORM (Object-Relational Mapping):** [SQLAlchemy 2.0](https://www.sqlalchemy.org/)
+* **Cơ sở dữ liệu & Driver:** MySQL 8.0+ / [PyMySQL](https://pymysql.readthedocs.io/)
+* **Validation & Cấu hình:** [Pydantic v2](https://docs.pydantic.dev/), `pydantic-settings`, `email-validator`
+
+---
+
+## 3. Cấu trúc thư mục dự án
+
+```text
+week02-api/
+├── screenshots/                 # Ảnh chụp kết quả kiểm thử API
+│   ├── 01-create-student.png
+│   ├── 02-student-not-found.png
+│   ├── 03-enroll-duplicate.png
+│   └── 04-student-courses.png
+├── src/                         # Mã nguồn ứng dụng
+│   ├── config.py                # Đọc cấu hình từ file ../.env
+│   ├── database.py              # Khởi tạo kết nối SQLAlchemy & Session
+│   ├── main.py                  # Định nghĩa các API endpoints
+│   ├── models.py                # Định nghĩa các bảng ORM (Models)
+│   └── schemas.py               # Định nghĩa Pydantic schemas (Request/Response)
+├── .env                         # Biến môi trường thực tế (không commit lên Git)
+├── .env.example                 # File mẫu cấu hình biến môi trường
+├── .gitignore                   # Danh sách file/thư mục bỏ qua khi commit
+├── database.sql                 # Script SQL khởi tạo bảng và dữ liệu mẫu
+└── README.md                    # Tài liệu hướng dẫn và API Contract
+```
+
+---
+
+## 4. Hướng dẫn cài đặt và chạy dự án
+
+### Bước 1: Cài đặt thư viện
+Mở terminal tại thư mục gốc `week02-api/` và cài đặt các thư viện cần thiết:
+
+```bash
+pip install fastapi uvicorn sqlalchemy pymysql cryptography pydantic-settings email-validator
+```
+
+### Bước 2: Tạo cơ sở dữ liệu
+1. Khởi động MySQL Server trên máy của bạn.
+2. Chạy toàn bộ nội dung file `database.sql` để khởi tạo database tên `student_courses_management` và tạo các bảng (`students`, `instructors`, `courses`, `enrollments`) và dữ liệu mẫu.
+
+### Bước 3: Cấu hình biến môi trường (`.env`)
+1. Sao chép file `.env.example` thành file `.env` ngay tại thư mục gốc `week02-api/`:
+   ```bash
+   cp .env.example .env
+   ```
+2. Mở file `.env` và điền thông tin kết nối MySQL của bạn:
+   ```env
+   DB_USER=root
+   DB_PASSWORD=mat_khau_cua_ban
+   DB_HOST=localhost
+   DB_PORT=3306
+   DB_NAME=student_courses_management
+   ```
+
+### Bước 4: Chạy Server
+> **Lưu ý quan trọng:** Do cấu trúc mã nguồn nằm trong thư mục `src/` và file `config.py` nạp cấu hình từ `../.env`, bạn cần di chuyển vào thư mục `src/` trước khi khởi chạy Uvicorn:
+
+```bash
+cd src
+uvicorn main:app --reload
+```
+
+Sau khi server khởi động thành công:
+* **Base URL:** `http://127.0.0.1:8000`
+* **Swagger UI (API Docs tương tác):** `http://127.0.0.1:8000/docs`
+* **ReDoc:** `http://127.0.0.1:8000/redoc`
+
+---
+
+## 5. API Contract
+
+| # | Method | Path | Mô tả chức năng | Request Body / Path Params | Status Codes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **1** | `POST` | `/students` | Tạo sinh viên mới từ body JSON. Kiểm tra trùng lặp `student_id`, `phone_number`, `email`. | **Body (JSON):**<br>`student_id`, `full_name`, `gender` (`Male`/`Female`), `birth_date` (`YYYY-MM-DD`), `phone_number`, `email` | `201 Created`<br>`400 Bad Request` |
+| **2** | `GET` | `/students` | Lấy danh sách toàn bộ sinh viên hiện có. | *Không có* | `200 OK` |
+| **3** | `GET` | `/students/{student_id}` | Lấy thông tin chi tiết của một sinh viên theo mã số. | **Path:** `student_id` | `200 OK`<br>`404 Not Found` |
+| **4** | `PUT` | `/students/{student_id}` | Cập nhật thông tin sinh viên (không cho phép sửa `student_id`). | **Path:** `student_id`<br>**Body (JSON):** `full_name`, `gender`, `birth_date`, `phone_number`, `email` | `200 OK`<br>`400 Bad Request`<br>`404 Not Found` |
+| **5** | `DELETE` | `/students/{student_id}` | Xóa sinh viên khỏi hệ thống *(xem chính sách ràng buộc bên dưới)*. | **Path:** `student_id` | `204 No Content`<br>`404 Not Found`<br>`409 Conflict` |
+| **6** | `GET` | `/courses` | Lấy danh sách môn học kèm số lượng sinh viên đã đăng ký (`student_count`), bao gồm cả môn chưa có ai đăng ký (`0`). | *Không có* | `200 OK` |
+| **7** | `POST` | `/enrollments` | Đăng ký môn học cho sinh viên. Mỗi sinh viên chỉ được đăng ký một môn tối đa 1 lần. | **Body (JSON):**<br>`student_id`, `course_id` | `201 Created`<br>`404 Not Found`<br>`409 Conflict` |
+| **8** | `GET` | `/students/{student_id}/courses` | Lấy danh sách các môn học (kèm thông tin giảng viên) mà một sinh viên đã đăng ký. | **Path:** `student_id` | `200 OK`<br>`404 Not Found` |
+
+### Quy ước xử lý xóa sinh viên (`DELETE /students/{student_id}`)
+* Để đảm bảo tính toàn vẹn tham chiếu với bảng `enrollments`, hệ thống **không cho phép xóa** sinh viên nếu sinh viên đó đang có ít nhất một lượt đăng ký môn học.
+* Khi gặp trường hợp này, API trả về mã lỗi **`409 Conflict`** kèm thông báo chi tiết. Sinh viên chưa đăng ký môn nào sẽ được xóa thành công với mã **`204 No Content`**.
+
+---
+
+## 6. API Test Results
+
+Kết quả kiểm thử thực tế các kịch bản chính thông qua Swagger UI / API Client:
+
+### 6.1. Tạo sinh viên mới thành công (`201 Created`)
+![Create Student Success](screenshots/01-create-student.png)
+
+### 6.2. Tra cứu / thao tác với sinh viên không tồn tại (`404 Not Found`)
+![Student Not Found](screenshots/02-student-not-found.png)
+
+### 6.3. Đăng ký trùng môn học cho cùng một sinh viên (`409 Conflict`)
+![Duplicate Enrollment](screenshots/03-enroll-duplicate.png)
+
+### 6.4. Lấy danh sách môn học sinh viên đã đăng ký (`200 OK`)
+![Student Courses List](screenshots/04-student-courses.png)
+
+---
+
+## 7. Phần Bonus
+
+* **Validation kỹ hơn với Pydantic v2:** Kiểm tra tự động định dạng email (`EmailStr`), giới tính (`Literal["Male", "Female"]`), định dạng ngày sinh (`date`) và độ dài chuỗi trước khi truy vấn xuống cơ sở dữ liệu.
+* **Tài liệu hóa OpenAPI tự động:** Bổ sung đầy đủ `summary`, `description`, `responses` và ví dụ mẫu (`examples`) cho từng schema/endpoint để giao diện `/docs` hiển thị trực quan như một tài liệu đặc tả hoàn chỉnh.
