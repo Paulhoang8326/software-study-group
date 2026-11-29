@@ -42,4 +42,14 @@ pnpm start:dev
 
 ## API Test Results
 
-> Sẽ cập nhật 4 ảnh chụp Postman (`screenshots/01-create-student.png` → `04-student-courses.png`) sau khi hoàn tất implement và test API.
+### 1. Create student (`201 Created`)
+![Create student](screenshots/01-create-student.png)
+
+### 2. Student not found (`404 Not Found`)
+![Student not found](screenshots/02-student-not-found.png)
+
+### 3. Duplicate enrollment (`409 Conflict`)
+![Enroll duplicate](screenshots/03-enroll-duplicate.png)
+
+### 4. Student enrolled courses (`200 OK`)
+![Student courses](screenshots/04-student-courses.png)
