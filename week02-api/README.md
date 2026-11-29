@@ -53,4 +53,3 @@ POST /students
 POST /enrollments
 { "studentId": 1, "courseId": 1 }
 ```
-
