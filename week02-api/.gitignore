@@ -1,0 +1,28 @@
+# Dependencies & build
+/node_modules
+/dist
+/coverage
+
+# Environment & secrets (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+
+# Logs & OS
+logs
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.swp
+*.swo
+
+# Prisma generated artifacts (if custom output is used)
+/generated
+
+/generated/prisma

@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model Courses {
+  course_id     Int           @id @default(autoincrement())
+  course_code   String        @unique(map: "course_code") @db.VarChar(20)
+  course_name   String        @db.VarChar(120)
+  credits       Int           @db.TinyInt
+  instructor_id Int
+  Instructors   Instructors   @relation(fields: [instructor_id], references: [instructor_id], map: "Courses_ibfk_1")
+  Enrollments   Enrollments[]
+
+  @@index([instructor_id], map: "instructor_id")
+}
+
+model Enrollments {
+  enrollment_id Int      @id @default(autoincrement())
+  student_id    Int
+  course_id     Int
+  enrolled_at   DateTime @default(dbgenerated("(curdate())")) @db.Date
+  Students      Students @relation(fields: [student_id], references: [student_id], onDelete: Cascade, map: "Enrollments_ibfk_1")
+  Courses       Courses  @relation(fields: [course_id], references: [course_id], onDelete: Cascade, map: "Enrollments_ibfk_2")
+
+  @@unique([student_id, course_id], map: "student_id")
+  @@index([course_id], map: "course_id")
+}
+
+model Instructors {
+  instructor_id   Int       @id @default(autoincrement())
+  instructor_code String    @unique(map: "instructor_code") @db.VarChar(20)
+  full_name       String    @db.VarChar(100)
+  email           String    @unique(map: "email") @db.VarChar(120)
+  department      String    @db.VarChar(100)
+  Courses         Courses[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model Students {
+  student_id      Int           @id @default(autoincrement())
+  student_code    String        @unique(map: "student_code") @db.VarChar(20)
+  full_name       String        @db.VarChar(100)
+  email           String        @unique(map: "email") @db.VarChar(120)
+  major           String        @db.VarChar(100)
+  enrollment_year Int           @db.SmallInt
+  Enrollments     Enrollments[]
+}
