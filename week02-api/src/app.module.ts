@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config'
 import { AppController } from './app.controller'
 import { AppService } from './app.service'
 import { validateEnv } from './config/env.validation'
+import { CoursesModule } from './courses/courses.module'
 import { PrismaModule } from './prisma/prisma.module'
 import { StudentsModule } from './students/students.module'
 
@@ -13,7 +14,8 @@ import { StudentsModule } from './students/students.module'
 			validate: validateEnv
 		}),
 		PrismaModule,
-		StudentsModule
+		StudentsModule,
+		CoursesModule
 	],
 	controllers: [AppController],
 	providers: [AppService]
