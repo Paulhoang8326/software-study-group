@@ -4,7 +4,6 @@ import { CoursesService } from './courses.service'
 
 @Module({
 	controllers: [CoursesController],
-	providers: [CoursesService],
-	exports: [CoursesService]
+	providers: [CoursesService]
 })
 export class CoursesModule {}
