@@ -54,11 +54,3 @@ POST /enrollments
 { "studentId": 1, "courseId": 1 }
 ```
 
-## API Test Results
-
-Place the four Postman screenshots in `screenshots/`:
-
-![Create student](screenshots/01-create-student.png)
-![Student not found](screenshots/02-student-not-found.png)
-![Duplicate enrollment](screenshots/03-enroll-duplicate.png)
-![Student courses](screenshots/04-student-courses.png)
