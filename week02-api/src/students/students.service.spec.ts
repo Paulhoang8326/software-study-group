@@ -22,6 +22,9 @@ describe('StudentsService', () => {
 			findUnique: jest.fn(),
 			update: jest.fn(),
 			delete: jest.fn()
+		},
+		enrollments: {
+			findMany: jest.fn()
 		}
 	}
 
@@ -147,5 +150,45 @@ describe('StudentsService', () => {
 		mockPrisma.students.findUnique.mockResolvedValue(null)
 
 		await expect(service.remove(99)).rejects.toThrow(NotFoundException)
+	})
+
+	it('returns enrolled courses for an existing student', async () => {
+		mockPrisma.students.findUnique.mockResolvedValue(mockStudentRow)
+		mockPrisma.enrollments.findMany.mockResolvedValue([
+			{
+				enrolled_at: new Date('2026-09-01T00:00:00.000Z'),
+				Courses: {
+					course_id: 1,
+					course_code: 'CS101',
+					course_name: 'Database Systems',
+					credits: 4
+				}
+			}
+		])
+
+		const result = await service.findCourses(1)
+
+		expect(result).toEqual([
+			{
+				courseId: 1,
+				courseCode: 'CS101',
+				courseName: 'Database Systems',
+				credits: 4,
+				enrolledAt: '2026-09-01'
+			}
+		])
+	})
+
+	it('returns empty array when existing student has no enrollments', async () => {
+		mockPrisma.students.findUnique.mockResolvedValue(mockStudentRow)
+		mockPrisma.enrollments.findMany.mockResolvedValue([])
+
+		await expect(service.findCourses(6)).resolves.toEqual([])
+	})
+
+	it('throws NotFoundException when getting courses of non-existent student', async () => {
+		mockPrisma.students.findUnique.mockResolvedValue(null)
+
+		await expect(service.findCourses(99)).rejects.toThrow(NotFoundException)
 	})
 })

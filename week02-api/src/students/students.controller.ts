@@ -12,7 +12,11 @@ import {
 } from '@nestjs/common'
 import { CreateStudentDto } from './dto/create-student.dto'
 import { UpdateStudentDto } from './dto/update-student.dto'
-import { StudentResponse, StudentsService } from './students.service'
+import {
+	StudentCourseResponse,
+	StudentResponse,
+	StudentsService
+} from './students.service'
 
 @Controller('students')
 export class StudentsController {
@@ -32,6 +36,13 @@ export class StudentsController {
 	@Get(':id')
 	findOne(@Param('id', ParseIntPipe) id: number): Promise<StudentResponse> {
 		return this.studentsService.findOne(id)
+	}
+
+	@Get(':id/courses')
+	findCourses(
+		@Param('id', ParseIntPipe) id: number
+	): Promise<StudentCourseResponse[]> {
+		return this.studentsService.findCourses(id)
 	}
 
 	@Put(':id')

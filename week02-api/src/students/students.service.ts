@@ -13,6 +13,14 @@ export interface StudentResponse {
 	enrollmentYear: number
 }
 
+export interface StudentCourseResponse {
+	courseId: number
+	courseCode: string
+	courseName: string
+	credits: number
+	enrolledAt: string
+}
+
 function toStudentResponse(student: Students): StudentResponse {
 	return {
 		studentId: student.student_id,
@@ -85,5 +93,23 @@ export class StudentsService {
 		await this.prisma.students.delete({
 			where: { student_id: id }
 		})
+	}
+
+	async findCourses(id: number): Promise<StudentCourseResponse[]> {
+		await this.findOne(id)
+
+		const enrollments = await this.prisma.enrollments.findMany({
+			where: { student_id: id },
+			include: { Courses: true },
+			orderBy: { course_id: 'asc' }
+		})
+
+		return enrollments.map(item => ({
+			courseId: item.Courses.course_id,
+			courseCode: item.Courses.course_code,
+			courseName: item.Courses.course_name,
+			credits: item.Courses.credits,
+			enrolledAt: item.enrolled_at.toISOString().slice(0, 10)
+		}))
 	}
 }
