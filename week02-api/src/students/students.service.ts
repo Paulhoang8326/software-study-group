@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common'
 import { Students } from '@prisma/client'
 import { PrismaService } from '../prisma/prisma.service'
 import { CreateStudentDto } from './dto/create-student.dto'
+import { UpdateStudentDto } from './dto/update-student.dto'
 
 export interface StudentResponse {
 	studentId: number
@@ -59,5 +60,30 @@ export class StudentsService {
 		}
 
 		return toStudentResponse(student)
+	}
+
+	async update(id: number, dto: UpdateStudentDto): Promise<StudentResponse> {
+		await this.findOne(id)
+
+		const student = await this.prisma.students.update({
+			where: { student_id: id },
+			data: {
+				student_code: dto.studentCode,
+				full_name: dto.fullName,
+				email: dto.email,
+				major: dto.major,
+				enrollment_year: dto.enrollmentYear
+			}
+		})
+
+		return toStudentResponse(student)
+	}
+
+	async remove(id: number): Promise<void> {
+		await this.findOne(id)
+
+		await this.prisma.students.delete({
+			where: { student_id: id }
+		})
 	}
 }

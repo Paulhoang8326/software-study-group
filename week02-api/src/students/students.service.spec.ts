@@ -19,7 +19,9 @@ describe('StudentsService', () => {
 		students: {
 			create: jest.fn(),
 			findMany: jest.fn(),
-			findUnique: jest.fn()
+			findUnique: jest.fn(),
+			update: jest.fn(),
+			delete: jest.fn()
 		}
 	}
 
@@ -101,5 +103,49 @@ describe('StudentsService', () => {
 		mockPrisma.students.findUnique.mockResolvedValue(null)
 
 		await expect(service.findOne(99)).rejects.toThrow(NotFoundException)
+	})
+
+	it('updates a student when found', async () => {
+		const updatedRow = { ...mockStudentRow, full_name: 'Nguyen Van Binh' }
+		mockPrisma.students.findUnique.mockResolvedValue(mockStudentRow)
+		mockPrisma.students.update.mockResolvedValue(updatedRow)
+
+		const result = await service.update(1, { fullName: 'Nguyen Van Binh' })
+
+		expect(mockPrisma.students.update).toHaveBeenCalledWith({
+			where: { student_id: 1 },
+			data: {
+				student_code: undefined,
+				full_name: 'Nguyen Van Binh',
+				email: undefined,
+				major: undefined,
+				enrollment_year: undefined
+			}
+		})
+		expect(result.fullName).toBe('Nguyen Van Binh')
+	})
+
+	it('throws NotFoundException when updating missing student', async () => {
+		mockPrisma.students.findUnique.mockResolvedValue(null)
+
+		await expect(service.update(99, { fullName: 'Ghost' })).rejects.toThrow(
+			NotFoundException
+		)
+	})
+
+	it('deletes a student when found', async () => {
+		mockPrisma.students.findUnique.mockResolvedValue(mockStudentRow)
+		mockPrisma.students.delete.mockResolvedValue(mockStudentRow)
+
+		await expect(service.remove(1)).resolves.toBeUndefined()
+		expect(mockPrisma.students.delete).toHaveBeenCalledWith({
+			where: { student_id: 1 }
+		})
+	})
+
+	it('throws NotFoundException when deleting missing student', async () => {
+		mockPrisma.students.findUnique.mockResolvedValue(null)
+
+		await expect(service.remove(99)).rejects.toThrow(NotFoundException)
 	})
 })

@@ -1,14 +1,17 @@
 import {
 	Body,
 	Controller,
+	Delete,
 	Get,
 	HttpCode,
 	HttpStatus,
 	Param,
 	ParseIntPipe,
-	Post
+	Post,
+	Put
 } from '@nestjs/common'
 import { CreateStudentDto } from './dto/create-student.dto'
+import { UpdateStudentDto } from './dto/update-student.dto'
 import { StudentResponse, StudentsService } from './students.service'
 
 @Controller('students')
@@ -29,5 +32,19 @@ export class StudentsController {
 	@Get(':id')
 	findOne(@Param('id', ParseIntPipe) id: number): Promise<StudentResponse> {
 		return this.studentsService.findOne(id)
+	}
+
+	@Put(':id')
+	update(
+		@Param('id', ParseIntPipe) id: number,
+		@Body() dto: UpdateStudentDto
+	): Promise<StudentResponse> {
+		return this.studentsService.update(id, dto)
+	}
+
+	@Delete(':id')
+	@HttpCode(HttpStatus.NO_CONTENT)
+	remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+		return this.studentsService.remove(id)
 	}
 }
