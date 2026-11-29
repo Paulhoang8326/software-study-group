@@ -4,6 +4,7 @@ import { AppController } from './app.controller'
 import { AppService } from './app.service'
 import { validateEnv } from './config/env.validation'
 import { CoursesModule } from './courses/courses.module'
+import { EnrollmentsModule } from './enrollments/enrollments.module'
 import { PrismaModule } from './prisma/prisma.module'
 import { StudentsModule } from './students/students.module'
 
@@ -15,7 +16,8 @@ import { StudentsModule } from './students/students.module'
 		}),
 		PrismaModule,
 		StudentsModule,
-		CoursesModule
+		CoursesModule,
+		EnrollmentsModule
 	],
 	controllers: [AppController],
 	providers: [AppService]
